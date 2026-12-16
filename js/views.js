@@ -151,13 +151,27 @@ export function renderDefect(methodKey, item, criteriaData) {
   content.innerHTML = `<div class="page-header focused-page-header"><button class="back-button" id="back-button" aria-label="Вернуться к атласу">‹</button><div><span class="page-kicker">${safeText(method?.short)} · визуальная карточка</span><h2 tabindex="-1">${safeText(item.title)}</h2><p>${safeText(item.summary)}</p></div></div>
     <article class="defect-view">
       <div class="defect-title-actions"><span>${safeText(item.category || "Визуальная идентификация")}</span><button class="favorite-button ${favorite ? "active" : ""}" id="favorite-button" aria-label="${favorite ? "Удалить из избранного" : "Добавить в избранное"}" aria-pressed="${favorite}">${favorite ? "★" : "☆"}</button></div>
+      <p role="status" id="favorite-status" hidden></p>
+      <button type="button" class="criteria-submit" id="jump-to-criteria">Перейти к критериям ↓</button>
       ${renderMediaGallery(item)}
       <div class="defect-description">${renderStructuredArticle(focusedArticle, { resolveRelated: getItem })}</div>
       ${renderRelatedCriteria(criteriaData, item, methodKey)}
     </article>`;
   content.querySelector("#back-button").addEventListener("click", () => goBack(item.parentId && getItem(methodKey, item.parentId) ? getAtlasItemRoute(methodKey, item.parentId) : { view: "atlas" }));
+  content.querySelector("#jump-to-criteria").addEventListener("click", () => {
+    const target = content.querySelector(".related-criteria");
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "start" });
+  });
   content.querySelector("#favorite-button").addEventListener("click", event => {
     const active = toggleFavorite(methodKey, item.id);
+    const status = content.querySelector("#favorite-status");
+    status.hidden = active !== null;
+    if (active === null) {
+      status.textContent = "Не удалось изменить избранное. Проверьте доступ к хранилищу браузера.";
+      return;
+    }
     event.currentTarget.classList.toggle("active", active);
     event.currentTarget.textContent = active ? "★" : "☆";
     event.currentTarget.setAttribute("aria-pressed", String(active));

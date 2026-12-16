@@ -1,4 +1,4 @@
-export const APP_VERSION = "0.59.1";
+export const APP_VERSION = "0.59.2";
 
 export const ESSENTIAL_APP_PATHS = Object.freeze([
   "./",

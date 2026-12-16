@@ -28,6 +28,19 @@ export function getSearchStem(word) {
   return ending ? word.slice(0, -ending.length) : word;
 }
 
+const methods = new Map(Object.entries({
+  вик: "vik", рк: "rk", узк: "uzk", пвк: "pvk", вд: "vibration",
+  узт: "uzt", аэ: "ae", аэк: "ae", мк: "mk"
+}));
+
+export function splitSearchQuery(query) {
+  const words = tokenizeSearch(query);
+  return {
+    methods: words.filter(word => methods.has(word)).map(word => methods.get(word)),
+    tokens: words.filter(word => !methods.has(word))
+  };
+}
+
 export function matchesSearchTokens(documentTokens, queryTokens) {
   const tokenSet = new Set(documentTokens);
   const documentStems = documentTokens.map(getSearchStem);
@@ -36,11 +49,11 @@ export function matchesSearchTokens(documentTokens, queryTokens) {
     if (queryToken.length <= 2) return tokenSet.has(queryToken);
     if (tokenSet.has(queryToken)) return true;
 
+    if (/^\d+$/.test(queryToken)) return false;
+    if (/^пор(а|ы|у|е|ой|ам|ами|ах)?$/.test(queryToken)) {
+      return documentTokens.some(word => /^пор(а|ы|у|е|ой|ам|ами|ах|ист[а-я]*)?$/.test(word));
+    }
     const queryStem = getSearchStem(queryToken);
-    return documentStems.some(stem =>
-      stem === queryStem ||
-      stem.startsWith(queryStem) ||
-      queryStem.startsWith(stem)
-    );
+    return documentStems.some(stem => stem.startsWith(queryStem));
   });
 }

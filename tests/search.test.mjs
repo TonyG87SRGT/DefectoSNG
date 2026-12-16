@@ -24,3 +24,15 @@ test("совпадение в заголовке располагается вы
 test("пустой запрос не возвращает весь индекс", () => {
   assert.deepEqual(searchArticles("   ", documents), []);
 });
+
+test("предлоги не заменяют дефект, метод фильтрует даже при упоминании другого метода", () => {
+  const rows = [
+    { title: "Трещина по РК под нагрузкой", method: "rk" },
+    { title: "Поры", methodKey: "rk" },
+    { title: "Пора с упоминанием РК", methodKey: "vik" },
+    { title: "Скопление пор", methodKey: "rk" }
+  ];
+  assert.deepEqual(searchArticles("РК пора", rows), [rows[1], rows[3]]);
+  assert.deepEqual(searchArticles("подрез", rows), []);
+  assert.deepEqual(searchArticles("ВИК", rows), [rows[2]]);
+});

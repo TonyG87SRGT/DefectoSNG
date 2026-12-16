@@ -35,7 +35,7 @@ export function getRouteHash(route) {
   if (route.view === "favorites") return "#favorites";
   if (route.view === "search") return route.query ? `#search=${encodeRoutePart(route.query)}` : "#search";
   if (route.view === "criteria") {
-    if (route.criterionId) return `#criterion=${encodeRoutePart(route.criterionId)}`;
+    if (route.criterionId != null) return `#criterion=${encodeRoutePart(route.criterionId)}`;
     return route.query ? `#criteria?q=${encodeRoutePart(route.query)}` : "#criteria";
   }
   if (route.view === "atlasItem") return `#atlas=${encodeRoutePart(route.method)}:${encodeRoutePart(route.itemId)}`;

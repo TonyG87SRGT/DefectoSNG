@@ -1,4 +1,4 @@
-import { matchesSearchTokens, normalizeSearchText, tokenizeSearch } from "./searchCore.js";
+import { matchesSearchTokens, normalizeSearchText, splitSearchQuery, tokenizeSearch } from "./searchCore.js";
 
 const GENERIC_TOKENS = new Set([
   "атлас", "дефект", "дефекты", "индикация", "индикации", "сигнал", "сигналы",
@@ -80,9 +80,10 @@ export function getCriterionContext(criteriaData, criterion) {
 }
 
 export function searchCriteria(data, query, { standardId, method } = {}) {
-  const tokens = tokenizeSearch(query);
-  if (!tokens.length) return [];
+  const { tokens, methods } = splitSearchQuery(query);
+  if (!tokens.length && !methods.length) return [];
   return data.criteria.map((criterion, index) => {
+    if (methods.length && !methods.includes(criterion.method)) return null;
     const { standard } = getCriterionContext(data, criterion);
     const names = tokenizeSearch([criterion.defect, ...(criterion.aliases || [])].join(" "));
     const text = [criterion.defect, ...(criterion.aliases || []), criterion.method,

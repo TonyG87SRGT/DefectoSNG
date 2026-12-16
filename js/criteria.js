@@ -6,6 +6,7 @@ import { evaluateCriterion, formatNumber, parseCriterionNumber, selectVariant, v
 
 let criteriaDataPromise;
 const state = {
+  compact: false,
   standardId: "sp406-sp86",
   medium: "gas",
   method: "vik",
@@ -185,9 +186,10 @@ function renderLoaded(data) {
 
     <div class="criteria-warning" role="note">
       <strong>${safeText(standard.shortTitle || standard.title)}</strong>
-      <p>${safeText(standard.warning)}</p>
+      ${state.compact ? `<details><summary>Область применения и ограничения</summary><p>${safeText(standard.warning)}</p></details>` : `<p>${safeText(standard.warning)}</p>`}
     </div>
 
+    ${state.compact ? `<details class="criteria-notes" id="criteria-settings"><summary>Изменить НТД и метод · ${safeText(methodTitle(data, state.method))}${usesMedium ? (state.medium === "gas" ? " · Газ" : " · Нефть / нефтепродукты") : ""}</summary>` : ""}
     ${supportingHtml(data, standard)}
 
     <section class="criteria-control-group" aria-labelledby="criteria-standard-title">
@@ -217,8 +219,9 @@ function renderLoaded(data) {
       </div>
     </section>
 
+    ${state.compact ? "</details>" : ""}
     <section class="criteria-control-group">
-      <h3>${usesMedium ? "4" : "3"}. Критерий и параметры</h3>
+      <h3>${state.compact ? "" : (usesMedium ? "4. " : "3. ")}Критерий и параметры</h3>
       <label class="criteria-field criteria-search-field">
         <span>Поиск по дефекту</span>
         <input id="criteria-defect-search" type="search" value="${escapeAttribute(state.defectQuery)}" placeholder="Например: подрез, пора, трещина">
@@ -248,6 +251,9 @@ function renderLoaded(data) {
     </details>
   `;
 
+  content.querySelector("#criteria-settings")?.addEventListener("toggle", event => {
+    state.compact = !event.currentTarget.open;
+  });
   content.querySelector("#back-button").addEventListener("click", () => goBack({ view: "home" }));
   content.querySelectorAll("[data-standard]").forEach(button => button.addEventListener("click", () => {
     state.standardId = button.dataset.standard; state.standardQuery = ""; state.method = ""; state.criterionId = ""; state.defectQuery = ""; state.result = null; state.values = {}; renderLoaded(data);
@@ -279,11 +285,14 @@ function renderLoaded(data) {
     const matchStandard = data.standards.find(item => item.basisDocuments.includes(match.source?.basisDocument));
     if (matchStandard) state.standardId = matchStandard.id;
     state.method = match.method;
-    state.medium = match.medium.includes(state.medium) ? state.medium : match.medium[0];
+    if (!match.medium.includes("all") && !match.medium.includes(state.medium)) state.medium = match.medium[0];
+    state.values = {};
+    state.standardQuery = "";
     state.criterionId = match.id;
     state.defectQuery = "";
     state.result = null;
     renderLoaded(data);
+    content.querySelector("#criteria-defect")?.scrollIntoView({ block: "center" });
   }));
   content.querySelectorAll("#criteria-form input[name]").forEach(input => input.addEventListener("input", event => {
     state.values[event.currentTarget.name] = event.currentTarget.value;
@@ -321,10 +330,16 @@ export async function renderCriteriaFinder(options = {}) {
     if (options.isCurrent && !options.isCurrent()) return;
     const criterionId = typeof options === "string" ? options : options.criterionId;
     const query = typeof options === "object" ? options.query || "" : "";
-    if (criterionId) {
+    state.compact = false;
+    if (criterionId != null) {
       const selected = data.criteria.find(item => item.id === criterionId);
       const standard = selected && data.standards.find(item => item.basisDocuments.includes(selected.source.basisDocument));
-      if (selected && standard) {
+      if (!selected || !standard) {
+        content.innerHTML = '<div class="empty-state" role="alert"><h2 tabindex="-1">Критерий не найден</h2><p>Ссылка неверна или устарела.</p><a href="#criteria">Открыть поиск критериев</a></div>';
+        return;
+      } else {
+        state.compact = true;
+        if (!selected.medium.includes("all") && !selected.medium.includes(state.medium)) state.medium = selected.medium[0];
         state.standardId = standard.id; state.method = selected.method; state.criterionId = selected.id;
         state.values = {}; state.result = null; state.standardQuery = ""; state.defectQuery = "";
       }
@@ -334,6 +349,9 @@ export async function renderCriteriaFinder(options = {}) {
       state.result = null;
     }
     renderLoaded(data);
+    if (state.compact) {
+      window.scrollTo(0, 0);
+    }
   } catch (error) {
     if (options.isCurrent && !options.isCurrent()) return;
     console.warn("Не удалось загрузить критерии:", error);

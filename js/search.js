@@ -3,7 +3,7 @@ import { getCriterionContext } from "./criterionLinks.js";
 import { content } from "./dom.js";
 import { escapeAttribute, safeText } from "./html.js";
 import { getRouteHash, navigate } from "./router.js";
-import { matchesSearchTokens, normalizeSearchText, tokenizeSearch } from "./searchCore.js";
+import { matchesSearchTokens, normalizeSearchText, splitSearchQuery, tokenizeSearch } from "./searchCore.js";
 import { getAtlasItemRoute, getAtlasLeafItems } from "./store.js";
 
 let cachedDocuments = [];
@@ -35,11 +35,12 @@ export function getSearchDocuments() { return cachedDocuments; }
 export function normalizeSearch(value) { return normalizeSearchText(value); }
 
 export function searchArticles(query, documents = cachedDocuments) {
-  const queryTokens = tokenizeSearch(query);
-  if (!queryTokens.length) return [];
-  return documents.filter(document => matchesSearchTokens(
+  const { tokens: queryTokens, methods } = splitSearchQuery(query);
+  if (!queryTokens.length && !methods.length) return [];
+  return documents.filter(document => (!methods.length || methods.includes(document.methodKey || document.method)) && matchesSearchTokens(
     document.searchTokens || tokenizeSearch(document.searchText || getValue(document)), queryTokens
-  )).map((document, index) => ({ document, index, score: queryTokens.filter(token =>
+  )).map((document, index) => ({ document, index, score:
+    (normalizeSearchText(document.title) === queryTokens.join(" ") ? 1000 : 0) + queryTokens.filter(token =>
     matchesSearchTokens(document.titleTokens || tokenizeSearch(document.title), [token])).length * 100 }))
     .sort((a, b) => b.score - a.score || a.index - b.index).map(result => result.document);
 }

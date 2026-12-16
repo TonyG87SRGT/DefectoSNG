@@ -2,7 +2,7 @@ import { METHODS } from "./config.js";
 import { content } from "./dom.js";
 import { escapeAttribute, safeText } from "./html.js";
 import { getRouteHash, goBack, navigate } from "./router.js";
-import { getAtlasItemRoute, getAtlasLeafItems, getItem, isAtlasItem } from "./store.js";
+import { getAtlasItemRoute, getAtlasLeafItems, getFailedMethods, getItem } from "./store.js";
 
 const FAVORITES_KEY = "defectosng-favorites";
 const FAVORITES_VERSION = 3;
@@ -27,24 +27,46 @@ export function normalizeFavorites(value, articles = getAtlasLeafItems()) {
   });
 }
 
-export function getFavorites(storage = globalThis.localStorage) {
-  if (!storage) return [];
-  try { return normalizeFavorites(JSON.parse(storage.getItem(FAVORITES_KEY) || "[]")); }
+function readItems(storage) {
+  const value = JSON.parse(storage.getItem(FAVORITES_KEY) || "[]");
+  const items = value?.items || value;
+  return Array.isArray(items) ? items : [];
+}
+
+export function getFavorites(storage) {
+  try { return normalizeFavorites(readItems(storage ?? globalThis.localStorage)); }
   catch (error) { console.warn("Не удалось прочитать избранное:", error); return []; }
 }
 
-export function saveFavorites(favorites, storage = globalThis.localStorage, articles = getAtlasLeafItems()) {
-  if (!storage) return false;
-  try { storage.setItem(FAVORITES_KEY, JSON.stringify({ version: FAVORITES_VERSION, items: normalizeFavorites(favorites, articles) })); updateFavoriteBadge(); return true; }
+export function saveFavorites(favorites, storage, articles = getAtlasLeafItems()) {
+  try {
+    storage ??= globalThis.localStorage;
+    const items = normalizeFavorites(favorites, articles);
+    const failed = getFailedMethods();
+    if (failed.length) {
+      // Keep unresolved legacy IDs and references until the collection loads.
+      for (const ref of readItems(storage)) {
+        if (typeof ref === "string" ? !articles.some(item => item.id === ref) :
+          failed.includes(ref?.method) && typeof ref.id === "string" && !getItem(ref.method, ref.id)) {
+          items.push(ref);
+        }
+      }
+    }
+    storage.setItem(FAVORITES_KEY, JSON.stringify({ version: FAVORITES_VERSION, items }));
+    updateFavoriteBadge();
+    return true;
+  }
   catch (error) { console.warn("Не удалось сохранить избранное:", error); return false; }
 }
 
 export function isFavorite(method, articleId) { return getFavorites().some(item => item.method === method && item.id === articleId); }
 export function toggleFavorite(method, articleId) {
-  const favorites = getFavorites();
+  let favorites;
+  try { favorites = normalizeFavorites(readItems(globalThis.localStorage)); }
+  catch { return null; }
   const index = favorites.findIndex(item => item.method === method && item.id === articleId);
   if (index >= 0) favorites.splice(index, 1); else favorites.push({ method, id: articleId });
-  saveFavorites(favorites); return index < 0;
+  return saveFavorites(favorites) ? index < 0 : null;
 }
 
 export function updateFavoriteBadge() {
