@@ -8,10 +8,11 @@ import { selectCacheStrategy } from "./js/pwaPolicy.js";
 
 // Меняется вместе с релизом, чтобы браузер гарантированно обнаруживал новую
 // версию самого Service Worker, даже если импортированный конфиг закэширован.
-const WORKER_REVISION = "0.59.0";
+const WORKER_REVISION = "0.59.1";
 const CACHE_PREFIX = "defectosng-";
 const PRECACHE_NAME = `${CACHE_PREFIX}precache-v${APP_VERSION}`;
 const RUNTIME_CACHE_NAME = `${CACHE_PREFIX}runtime-v${APP_VERSION}`;
+const OFFLINE_CACHE_NAME = `${CACHE_PREFIX}offline-v${APP_VERSION}`;
 const MAX_RUNTIME_ENTRIES = 80;
 const APP_BASE_URL = new URL("./", self.location.href);
 const INDEX_URL = new URL("index.html", APP_BASE_URL).href;
@@ -115,7 +116,7 @@ self.addEventListener("activate", event => {
         keys
           .filter(key => key.startsWith(CACHE_PREFIX) &&
             key !== PRECACHE_NAME &&
-            key !== RUNTIME_CACHE_NAME)
+            key !== RUNTIME_CACHE_NAME && key !== OFFLINE_CACHE_NAME)
           .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())

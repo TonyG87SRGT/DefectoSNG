@@ -33,6 +33,8 @@ export function getArticles(methodKey) {
   return (articlesByMethod[methodKey] || []).filter(isPublicItem);
 }
 
+export function getFailedMethods() { return [...loadErrors.keys()]; }
+
 export function getItem(methodKey, itemId) {
   return itemIndexes.get(methodKey)?.get(itemId) || null;
 }
@@ -99,12 +101,10 @@ export async function loadData(baseUrl = document.baseURI) {
       articlesByMethod[methodKey] = Object.freeze(result.value.map(Object.freeze));
       loaded += 1;
     } else {
-      articlesByMethod[methodKey] = [];
       loadErrors.set(methodKey, result.reason);
-      console.error(`Не удалось загрузить данные ${methodKey}:`, result.reason);
+      console.warn(`Не удалось загрузить данные ${methodKey}:`, result.reason);
     }
     rebuildIndexes(methodKey, articlesByMethod[methodKey]);
   });
-  if (!loaded) throw new AggregateError([...loadErrors.values()], "Не удалось загрузить атласы");
   return { loaded, failed: loadErrors.size };
 }

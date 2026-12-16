@@ -1,3 +1,4 @@
+throw new Error("Исторический генератор отключён после перехода на визуальные коллекции. См. scripts/README.md.");
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

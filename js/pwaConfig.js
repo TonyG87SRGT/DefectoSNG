@@ -1,4 +1,4 @@
-export const APP_VERSION = "0.59.0";
+export const APP_VERSION = "0.59.1";
 
 export const ESSENTIAL_APP_PATHS = Object.freeze([
   "./",
@@ -19,6 +19,7 @@ export const ESSENTIAL_APP_PATHS = Object.freeze([
   "js/favorites.js",
   "js/html.js",
   "js/imageViewer.js",
+  "js/offline.js",
   "js/pwa.js",
   "js/pwaConfig.js",
   "js/pwaPolicy.js",

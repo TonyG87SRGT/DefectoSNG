@@ -1,6 +1,6 @@
 {
   "name": "defectosng",
-  "version": "0.59.0",
+  "version": "0.59.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,6 +13,6 @@
     "test:focused": "node --test tests/focused-ui.test.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "1.62.0"
+    "@playwright/test": "1.64.0"
   }
 }

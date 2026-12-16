@@ -1,3 +1,4 @@
+throw new Error("Исторический генератор отключён после перехода на визуальные коллекции. См. scripts/README.md.");
 import { readFile, writeFile } from "node:fs/promises";
 import { VIBRATION_TAGS } from "../js/vibrationTaxonomy.js";
 

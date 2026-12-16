@@ -2,6 +2,7 @@ param(
   [string]$GeneratedRoot = 'C:\Users\Home\.codex\generated_images\019fc7e5-bd5b-7c23-aa46-46765c90d4a2'
 )
 
+throw 'Исторический обработчик изображений отключён. См. scripts/README.md.'
 Add-Type -AssemblyName System.Drawing
 
 $items = @(
