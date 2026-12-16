@@ -1,5 +1,14 @@
 # Backups
 
+## 2026-12-16 — перед выпуском исправлений 0.59.1
+
+- Snapshot: `/var/backups/defectosng/full-20261216-101344-pre-0.59.1`, 73 МБ, вне web-root.
+- Исходный production: `294fb15387f00511e2674bca39addbfc1caaf03a`, версия 0.59.0.
+- Сохранены полный checkout сайта и действующая конфигурация Nginx.
+- SHA-256 `site.tar.gz`: `7668b1a46d8b9221ba1959644bb18899b82572f574d2e2c9e353e03a129c5203`.
+- SHA-256 `nginx.tar.gz`: `6baa66bd11032231f0a8ab13c96e919d51c0be9583245174a6ec23f1b2b84841`.
+- Все суммы проверены. Архивы тестово распакованы; проверены Git-коммит, index.html, nginx.conf и совпадение нормативных данных. RESTORE_CHECK=passed.
+
 ## 2026-11-15 — перед публикацией постоянных ссылок / 0.58.7
 
 - Snapshot: `/var/backups/defectosng/full-20261115-045511`.
