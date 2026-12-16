@@ -1,4 +1,11 @@
 .brand { width: 100%; padding: 0; border: 0; color: inherit; background: transparent; text-align: left; cursor: pointer; }
+.atlas-collection-entry { min-width: 0; }
+.atlas-collection-entry > a { display: grid; }
+.offline-collection, .data-load-notice { padding: 12px; color: var(--muted); font-size: .85rem; }
+.offline-collection p { margin: 8px 0 0; overflow-wrap: anywhere; }
+.offline-collection button, .data-load-notice button, #retry-criteria { min-height: 44px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; color: var(--text); background: var(--surface); cursor: pointer; }
+.offline-collection button:disabled { opacity: .6; cursor: wait; }
+.data-load-notice { margin: 12px 16px; border: 1px solid #bc8c43; border-radius: 14px; }
 .page-kicker, .focus-eyebrow, .section-heading span, .related-criteria-heading span { display: block; color: #72a8ff; font-size: .76rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .focus-hero { position: relative; overflow: hidden; padding: 28px; border: 1px solid #29415f; border-radius: 24px; background: linear-gradient(145deg, #17263a, #101720 62%, #111821); box-shadow: 0 24px 60px rgba(0,0,0,.24); }
 .focus-hero::after { content: ""; position: absolute; width: 210px; height: 210px; right: -90px; top: -110px; border-radius: 50%; background: rgba(59,130,246,.18); filter: blur(4px); }

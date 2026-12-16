@@ -1,6 +1,7 @@
 import { content } from "./dom.js";
 import { escapeAttribute, safeText } from "./html.js";
 import { goBack } from "./router.js";
+import { searchCriteria } from "./criterionLinks.js";
 import { evaluateCriterion, formatNumber, parseCriterionNumber, selectVariant, validateCriteriaData } from "./criteriaEngine.js";
 
 let criteriaDataPromise;
@@ -24,7 +25,7 @@ export function loadCriteriaData() {
       const errors = validateCriteriaData(data);
       if (errors.length) throw new Error(`Ошибка модели критериев: ${errors.join("; ")}`);
       return data;
-    });
+    }).catch(error => { criteriaDataPromise = null; throw error; });
   }
   return criteriaDataPromise;
 }
@@ -160,14 +161,7 @@ function resultHtml(data, criterion, result) {
 }
 
 function searchMatches(data) {
-  const query = state.defectQuery.trim().toLocaleLowerCase("ru-RU");
-  if (!query) return [];
-  return data.criteria.filter(item => {
-    const standard = data.standards.find(candidate => candidate.basisDocuments.includes(item.source?.basisDocument));
-    return [methodTitle(data, item.method), item.defect, ...(item.aliases || []),
-      standard?.title, standard?.shortTitle, ...(standard?.searchAliases || [])]
-      .filter(Boolean).join(" ").toLocaleLowerCase("ru-RU").includes(query);
-  }).slice(0, 20);
+  return searchCriteria(data, state.defectQuery, { standardId: state.standardId, method: state.method });
 }
 
 function renderLoaded(data) {
@@ -229,6 +223,7 @@ function renderLoaded(data) {
         <span>Поиск по дефекту</span>
         <input id="criteria-defect-search" type="search" value="${escapeAttribute(state.defectQuery)}" placeholder="Например: подрез, пора, трещина">
       </label>
+      ${state.defectQuery.trim() ? `<p role="status">Найдено критериев: ${matches.length}. Поиск по всем НТД; выбранный документ имеет приоритет среди одинаково точных совпадений.</p>` : ""}
       ${matches.length ? `<div class="criteria-search-results">${matches.map(match => {
         const matchStandard = data.standards.find(item => item.basisDocuments.includes(match.source?.basisDocument));
         return `<button type="button" data-match="${escapeAttribute(match.id)}" data-match-method="${escapeAttribute(match.method)}"><b>${safeText(match.defect)}</b><span>${safeText(matchStandard?.shortTitle || matchStandard?.title)} · ${safeText(methodTitle(data, match.method))}</span></button>`;
@@ -323,6 +318,7 @@ export async function renderCriteriaFinder(options = {}) {
   content.innerHTML = `<div class="empty-state">Загрузка нормативных критериев…</div>`;
   try {
     const data = await loadCriteriaData();
+    if (options.isCurrent && !options.isCurrent()) return;
     const criterionId = typeof options === "string" ? options : options.criterionId;
     const query = typeof options === "object" ? options.query || "" : "";
     if (criterionId) {
@@ -339,7 +335,9 @@ export async function renderCriteriaFinder(options = {}) {
     }
     renderLoaded(data);
   } catch (error) {
-    console.error(error);
-    content.innerHTML = `<div class="empty-state" role="alert">Не удалось загрузить или проверить нормативные критерии.</div>`;
+    if (options.isCurrent && !options.isCurrent()) return;
+    console.warn("Не удалось загрузить критерии:", error);
+    content.innerHTML = `<div class="empty-state" role="alert"><p>Не удалось загрузить или проверить нормативные критерии. Атлас доступен через нижнюю панель.</p><button id="retry-criteria" type="button">Повторить загрузку критериев</button></div>`;
+    content.querySelector("#retry-criteria").addEventListener("click", () => renderCriteriaFinder(options));
   }
 }

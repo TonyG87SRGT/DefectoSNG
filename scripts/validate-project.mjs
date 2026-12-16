@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { ATLAS_COLLECTIONS, CRITERIA_DATA_FILE, DATA_FILES, METHODS } from "../js/config.js";
 import { validateCriteriaData } from "../js/criteriaEngine.js";
 import { APP_PATHS, APP_VERSION, ESSENTIAL_APP_PATHS } from "../js/pwaConfig.js";
+import { validateAtlasTree } from "./validate-atlas.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
@@ -45,6 +46,7 @@ for (const [method, relativePath] of Object.entries(DATA_FILES)) {
   if (!METHODS[method]) error("config.js", `для ${method} не описан метод`);
   const items = readJson(relativePath);
   if (!Array.isArray(items)) { error(relativePath, "корневое значение должно быть массивом"); continue; }
+  for (const message of validateAtlasTree(items, ATLAS_COLLECTIONS.filter(collection => collection.method === method).map(collection => collection.rootId))) error(relativePath, message);
   const byId = new Map();
   dataByMethod.set(method, byId);
   for (const [index, item] of items.entries()) {
@@ -71,6 +73,9 @@ for (const collection of ATLAS_COLLECTIONS) {
 
 const criteria = readJson(CRITERIA_DATA_FILE);
 for (const message of validateCriteriaData(criteria)) error(CRITERIA_DATA_FILE, message);
+for (const criterion of criteria?.criteria || []) {
+  if (criterion.related && !dataByMethod.get(criterion.related.method)?.has(criterion.related.itemId)) error(criterion.id, "ссылка на отсутствующую визуальную карточку");
+}
 
 const manifest = readJson("manifest.json");
 if (manifest?.version !== APP_VERSION) error("manifest.json", `version ${manifest?.version} не совпадает с ${APP_VERSION}`);

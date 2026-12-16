@@ -6,6 +6,7 @@ import { escapeAttribute, safeText } from "./html.js";
 import { renderStructuredArticle } from "./renderers.js";
 import { getRouteHash, goBack, navigate } from "./router.js";
 import { getAtlasItemRoute, getAtlasLeafItems, getChildren, getItem } from "./store.js";
+import { bindOfflineDownloads } from "./offline.js";
 
 function handleRouteLink(event, route) {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -114,13 +115,14 @@ export function renderAtlasHome() {
       const root = getItem(collection.method, collection.rootId);
       if (!root) return "";
       const preview = firstPreview(collection.method, root);
-      return `<a class="atlas-collection-card atlas-method-${collection.method}" href="${getRouteHash(getAtlasItemRoute(collection.method, collection.rootId))}" data-atlas-method="${collection.method}" data-atlas-item="${collection.rootId}">
+      return `<div class="atlas-collection-entry"><a class="atlas-collection-card atlas-method-${collection.method}" href="${getRouteHash(getAtlasItemRoute(collection.method, collection.rootId))}" data-atlas-method="${collection.method}" data-atlas-item="${collection.rootId}">
         <div class="atlas-collection-preview">${preview ? `<img src="${escapeAttribute(preview)}" alt="" loading="lazy">` : `<span aria-hidden="true">◫</span>`}<b>${safeText(METHODS[collection.method].short)}</b></div>
         <div><h3>${safeText(collection.label)}</h3><p>${safeText(collection.description)}</p><small>${countLeafItems(collection.method, collection.rootId)} карточек</small></div>
-      </a>`;
+      </a><div class="offline-collection"><button type="button" data-offline-method="${collection.method}" data-download-collection="${collection.rootId}" aria-label="Скачать для офлайн: ${safeText(collection.label)}">Скачать для офлайн</button><p data-offline-status role="status" aria-live="polite"></p></div></div>`;
     }).join("")}</div>`;
   content.querySelector("#back-button").addEventListener("click", () => goBack({ view: "home" }));
   bindAtlasLinks();
+  bindOfflineDownloads(content);
 }
 
 export function renderAtlasGroup(methodKey, group) {

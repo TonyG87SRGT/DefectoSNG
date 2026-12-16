@@ -3,12 +3,14 @@ import { content, navButtons, searchInput, setActiveNav } from "./dom.js";
 import { renderFavorites, updateFavoriteBadge } from "./favorites.js";
 import { setupImageViewer } from "./imageViewer.js";
 import { registerPwa } from "./pwa.js";
-import { navigate, replaceRoute, startRouter } from "./router.js";
+import { navigate, parseRoute, replaceRoute, startRouter } from "./router.js";
 import { buildSearchIndex, renderSearch } from "./search.js";
-import { getChildren, getItem, isAtlasItem, loadData } from "./store.js";
+import { getChildren, getFailedMethods, getItem, isAtlasItem, loadData } from "./store.js";
+import { METHODS } from "./config.js";
 import { renderAtlasGroup, renderAtlasHome, renderDefect, renderHome, renderNotFound } from "./views.js";
 
 let criteriaData = null;
+let routeRevision = 0;
 
 function focusView(route) {
   if (route.view === "home" || route.view === "search") return;
@@ -19,10 +21,11 @@ function focusView(route) {
 }
 
 function renderRoute(route) {
+  const revision = ++routeRevision;
   searchInput.value = route.view === "search" ? route.query || "" : "";
   if (route.view === "home") { setActiveNav(""); renderHome(criteriaData); }
   else if (route.view === "atlas") { setActiveNav("atlas"); renderAtlasHome(); }
-  else if (route.view === "criteria") { setActiveNav("criteria"); renderCriteriaFinder({ criterionId: route.criterionId, query: route.query }); }
+  else if (route.view === "criteria") { setActiveNav("criteria"); renderCriteriaFinder({ criterionId: route.criterionId, query: route.query, isCurrent: () => revision === routeRevision }); }
   else if (route.view === "favorites") { setActiveNav("favorites"); renderFavorites(); }
   else if (route.view === "search") { setActiveNav(""); renderSearch(route.query || ""); }
   else if (route.view === "atlasItem") {
@@ -49,16 +52,38 @@ async function bootstrap() {
   registerPwa();
   setupImageViewer();
   setupNavigation();
-  try {
-    await loadData();
-    criteriaData = await loadCriteriaData();
-    buildSearchIndex(criteriaData);
-    updateFavoriteBadge();
-    startRouter(renderRoute);
-  } catch (error) {
-    console.error(error);
-    content.innerHTML = `<div class="empty-state" role="alert">Не удалось загрузить атлас или нормативные критерии.</div>`;
+  await refreshData();
+  startRouter(renderRoute);
+}
+
+let refreshInProgress = false;
+async function refreshData() {
+  if (refreshInProgress) return;
+  refreshInProgress = true;
+  const notice = document.getElementById("data-load-notice") || document.createElement("aside");
+  notice.id = "data-load-notice";
+  notice.className = "data-load-notice";
+  notice.setAttribute("role", "status");
+  notice.textContent = "Загрузка данных…";
+  content.before(notice);
+  const [, criteria] = await Promise.allSettled([loadData(), loadCriteriaData()]);
+  if (criteria.status === "fulfilled") criteriaData = criteria.value;
+  const failed = getFailedMethods().map(method => METHODS[method].short);
+  if (criteria.status === "rejected") failed.push("нормативные критерии");
+  buildSearchIndex(criteriaData);
+  updateFavoriteBadge();
+  notice.replaceChildren();
+  notice.hidden = !failed.length;
+  if (failed.length) {
+    const message = document.createElement("p");
+    message.textContent = `Не удалось обновить: ${failed.join(", ")}. Остальные разделы доступны; ранее загруженные данные сохранены.`;
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.textContent = "Повторить загрузку";
+    retry.addEventListener("click", async () => { await refreshData(); renderRoute(parseRoute()); });
+    notice.append(message, retry);
   }
+  refreshInProgress = false;
 }
 
 bootstrap();

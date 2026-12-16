@@ -1,3 +1,4 @@
+throw new Error("Исторический генератор отключён после перехода на визуальные коллекции. См. scripts/README.md.");
 import { readFile, writeFile } from "node:fs/promises";
 const path=new URL("../data/vibration.json",import.meta.url);const data=JSON.parse(await readFile(path,"utf8"));
 const T=(title,content)=>({type:"text",title,content});const L=(title,items)=>({type:"list",title,items});const W=(title,content)=>({type:"warning",title,content});const N=(title,content)=>({type:"note",title,content});
