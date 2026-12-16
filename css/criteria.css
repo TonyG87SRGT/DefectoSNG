@@ -1,4 +1,12 @@
 .criteria-header { margin-bottom: 18px; }
+.criteria-warning summary { padding-top: 8px; cursor: pointer; font-size: 14px; }
+.criteria-field select { color-scheme: dark; background-color: #10161f; }
+#app-content:has(#criteria-settings:not([open])) .criteria-header p,
+#criteria-settings:not([open]) + section > h3,
+#criteria-settings:not([open]) + section > .criteria-search-field { display: none; }
+#criteria-settings:not([open]) + section { padding: 10px; }
+#criteria-settings:not([open]) + section .criteria-field { margin-bottom: 4px; }
+#criteria-settings:not([open]) + section .criteria-form { gap: 6px; }
 .criteria-warning,
 .criteria-step,
 .criteria-control-group,
