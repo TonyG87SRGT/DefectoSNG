@@ -16,7 +16,7 @@ test("ошибка нормативных данных оставляет раб
   const page = await context.newPage();
   await page.route("**/data/criteria.json", route => route.fulfill({ status: 503, body: "unavailable" }));
   await page.goto("/#atlas");
-  await expect(page.locator(".atlas-collection-card")).toHaveCount(8);
+  await expect(page.locator(".atlas-collection-card")).toHaveCount(9);
   await expect(page.locator("#data-load-notice")).toContainText("нормативные критерии");
   await page.unroute("**/data/criteria.json");
   await page.getByRole("button", { name: "Повторить загрузку", exact: true }).click();
@@ -31,7 +31,7 @@ test("ошибка одного атласа показана пользоват
   const page = await context.newPage();
   await page.route("**/data/pvk.json", route => route.fulfill({ status: 503, body: "unavailable" }));
   await page.goto("/#atlas");
-  await expect(page.locator(".atlas-collection-card")).toHaveCount(7);
+  await expect(page.locator(".atlas-collection-card")).toHaveCount(8);
   await expect(page.locator("#data-load-notice")).toContainText("ПВК");
   await page.getByRole("button", { name: "Критерии", exact: true }).click();
   await expect(page.locator("#criteria-defect")).toBeVisible();
@@ -39,7 +39,7 @@ test("ошибка одного атласа показана пользоват
   await page.getByRole("button", { name: "Повторить загрузку", exact: true }).click();
   await expect(page.locator("#data-load-notice")).toBeHidden();
   await page.getByRole("button", { name: "Атлас", exact: true }).click();
-  await expect(page.locator(".atlas-collection-card")).toHaveCount(8);
+  await expect(page.locator(".atlas-collection-card")).toHaveCount(9);
   await context.close();
 });
 

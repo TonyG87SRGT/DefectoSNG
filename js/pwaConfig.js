@@ -1,4 +1,4 @@
-export const APP_VERSION = "0.59.2";
+export const APP_VERSION = "0.59.3";
 
 export const ESSENTIAL_APP_PATHS = Object.freeze([
   "./",
@@ -31,6 +31,7 @@ export const ESSENTIAL_APP_PATHS = Object.freeze([
   "js/views.js",
   "manifest.json",
   "data/vik.json",
+  "data/vasin.json",
   "data/uzk.json",
   "data/pvk.json",
   "data/rk.json",
@@ -115,7 +116,16 @@ const UZK_ECHO_ATLAS_IMAGE_SLUGS = Object.freeze([
   "volumetric", "cluster", "backwall-loss", "poor-contact", "mode-conversion", "electrical-noise"
 ]);
 
+// Number of extracted illustrations or text fragments per printed page.
+const VASIN_PAGE_IMAGES = {
+  12: 3, 14: 2, 17: 3, 18: 2, 19: 2, 20: 1, 22: 2, 23: 3, 25: 1, 26: 1, 27: 1, 28: 2,
+  29: 1, 30: 1, 31: 1, 33: 2, 34: 2, 35: 3, 37: 2, 38: 2, 39: 1, 40: 2, 41: 2, 42: 1,
+  43: 1, 44: 2, 45: 2, 46: 1, 47: 1, 48: 2, 49: 2, 50: 4, 51: 3, 52: 4, 53: 4, 54: 3, 55: 2, 56: 3
+};
+
 export const OPTIONAL_APP_PATHS = Object.freeze([
+  ...Object.entries(VASIN_PAGE_IMAGES).flatMap(([page, count]) =>
+    Array.from({ length: count }, (_, n) => `images/vasin/p${page}-${n + 1}.jpg`)),
   "images/pvk-atlas/true-indications-cover.jpg",
   "images/pvk-atlas/nonrelevant-indications-cover.jpg",
   "images/pvk-atlas/process-errors-cover.jpg",
