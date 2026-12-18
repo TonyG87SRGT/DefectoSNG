@@ -17,6 +17,8 @@ function getValue(value) {
 export function buildSearchIndex(criteriaData = null) {
   const visuals = getAtlasLeafItems().map(item => {
     const searchText = getValue([item.title, item.summary, item.tags, item.atlas, item.metadata,
+      item.category, item.chapter, item.mediaSlots?.map(slot => slot.label),
+      item.methodKey === "vasin" ? "Васин Югай Садртдинов Подмогаев Гейцан Кареев Селиванов 2008 Газпром" : "",
       (item.sections || []).filter(section => section.type !== "related")]);
     return { ...item, resultType: "visual", searchText, searchTokens: tokenizeSearch(searchText), titleTokens: tokenizeSearch(item.title) };
   });

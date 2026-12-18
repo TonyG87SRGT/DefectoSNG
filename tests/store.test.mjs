@@ -25,7 +25,7 @@ test("ошибка одного data-файла не блокирует оста
     assert.ok(getAtlasItems().some(item => item.id === "vik-defects-card"));
     assert.deepEqual(getFailedMethods(), ["pvk"]);
     globalThis.fetch = async () => { throw new Error("offline"); };
-    assert.deepEqual(await loadData("https://example.com/app/"), { loaded: 0, failed: 5 });
+    assert.deepEqual(await loadData("https://example.com/app/"), { loaded: 0, failed: 6 });
     assert.equal(getItem("vik", "vik-defects-card").title, "Карточка");
   } finally {
     console.warn = originalError;

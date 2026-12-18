@@ -43,10 +43,10 @@ test("главная страница содержит только атлас, 
   await expect(page.getByText("Инструменты", { exact: true })).toHaveCount(0);
 });
 
-test("восемь визуальных коллекций открываются из единого атласа", async ({ page }) => {
+test("девять коллекций открываются из единого атласа", async ({ page }) => {
   await page.goto("/#atlas");
   await expect(page.getByRole("heading", { name: "Атлас дефектов", exact: true })).toBeVisible();
-  await expect(page.locator(".atlas-collection-card")).toHaveCount(8);
+  await expect(page.locator(".atlas-collection-card")).toHaveCount(9);
   await page.getByRole("link", { name: /Радиографические индикации/ }).click();
   await expect(page.getByRole("heading", { name: /Атлас радиографических/ })).toBeVisible();
   await page.getByRole("link", { name: /Полости и включения/ }).click();

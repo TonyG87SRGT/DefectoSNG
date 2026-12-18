@@ -32,6 +32,8 @@
 .focus-disclaimer strong { color: #8fbcff; }
 .focus-disclaimer p { margin: 6px 0 0; color: var(--muted); line-height: 1.55; }
 .focused-page-header { align-items: flex-start; }
+.focused-page-header .back-button { flex: 0 0 44px; }
+.focused-page-header > div { min-width: 0; overflow-wrap: anywhere; }
 .focused-page-header h2 { margin-top: 4px; }
 .atlas-collection-grid, .visual-card-grid, .focused-search-results { display: grid; gap: 14px; }
 .atlas-collection-card, .visual-card, .focused-search-card { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 20px; color: var(--text); background: var(--surface); text-decoration: none; }
@@ -56,6 +58,15 @@
 .visual-gallery-item figcaption { display: grid; gap: 4px; padding: 12px 14px; color: var(--muted); font-size: .83rem; line-height: 1.45; background: var(--surface); }
 .visual-gallery-item figcaption strong { color: var(--text); }
 .defect-description { display: grid; gap: 12px; }
+.book-page { color: var(--muted); margin: 0 0 14px; font-size: .88rem; }
+.book-links, .book-source { display: grid; margin: 18px 0; gap: 8px; padding: 16px; border: 1px solid var(--border); background: var(--surface); border-radius: 16px; line-height: 1.5; }
+.book-links a, .book-source a { display: flex; align-items: center; min-height: 44px; color: #96bcff; text-decoration: none; font-weight: 650; }
+.book-links a { border-top: 1px solid var(--border); }
+.book-source p, .book-source small { color: var(--muted); margin: 0; font-size: .88rem; }
+.visual-card-image > .book-excerpt { align-content: center; gap: 8px; font-size: 1.2rem; background: #142237; color: #9dc5ff; }
+.book-excerpt small { color: var(--muted); font-size: .8rem; }
+.visual-card[data-atlas-method="vasin"] { overflow-wrap: anywhere; }
+.visual-card[data-atlas-method="vasin"] .visual-card-image img { object-fit: contain; }
 .related-criteria { margin-top: 26px; padding: 20px; border: 1px solid #2c4970; border-radius: 21px; background: linear-gradient(145deg, #111d2b, #10161f); }
 .related-criteria { scroll-margin-top: calc(190px + env(safe-area-inset-top)); }
 #jump-to-criteria { width: 100%; margin-bottom: 14px; }

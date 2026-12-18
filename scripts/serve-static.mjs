@@ -5,6 +5,7 @@ import path from "node:path";
 const root = path.resolve(process.cwd());
 const port = Number(process.env.PORT || 4173);
 const contentTypes = {
+  ".pdf": "application/pdf",
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",

@@ -29,6 +29,7 @@ function mediaForItem(item) {
 }
 
 function firstPreview(methodKey, item) {
+  if (item.coverImage) return item.coverImage;
   const own = mediaForItem(item)[0]?.src;
   if (own) return own;
   for (const child of getChildren(methodKey, item.id)) {
@@ -125,18 +126,46 @@ export function renderAtlasHome() {
   bindOfflineDownloads(content);
 }
 
+function renderBookSource(item) {
+  const page = item.pages?.split("–")[0] || 1;
+  return `<aside class="book-source">
+    <strong>«Атлас дефектов» · Екатеринбург, 2008</strong>
+    <p>О. Е. Васин, В. М. Югай, Р. А. Садртдинов, В. А. Подмогаев, В. Б. Гейцан, Н. К. Кареев, А. А. Селиванов.</p>
+    <p>© Авторы, 2008. Текст карточек адаптирован. Для оценки годности проверьте применимую НТД.</p>
+    <a target="_blank" rel="noopener" href="data/vasin-2008.pdf#page=${escapeAttribute(page)}">Открыть оригинал${item.pages ? ` · с. ${safeText(item.pages)}` : ""} ↗</a>
+    <small>PDF · 3,4 МБ · требуется интернет</small>
+  </aside>`;
+}
+
+function renderBookLinks(methodKey, item) {
+  const book = methodKey === "vasin";
+  if (!book && methodKey !== "vik") return "";
+  const related = book ? [getItem("vik", item.vikId)].filter(Boolean)
+    : getAtlasLeafItems().filter(entry => entry.methodKey === "vasin" && entry.vikId === item.id);
+  if (!related.length) return "";
+  const method = book ? "vik" : "vasin";
+  return `<nav class="book-links" aria-label="Связанные материалы">
+    <strong>${book ? "Сопоставить с карточкой ВИК" : "Из сборника Васина и соавторов"}</strong>
+    ${related.map(entry => `<a href="${getRouteHash(getAtlasItemRoute(method, entry.id))}" data-atlas-method="${method}" data-atlas-item="${escapeAttribute(entry.id)}">
+      ${safeText(entry.title)}${entry.pages ? ` · с. ${safeText(entry.pages)}` : ""} ›</a>`).join("")}
+  </nav>`;
+}
+
 export function renderAtlasGroup(methodKey, group) {
   const children = getChildren(methodKey, group.id);
   const method = METHODS[methodKey];
   content.innerHTML = `<div class="page-header focused-page-header"><button class="back-button" id="back-button" aria-label="Вернуться назад">‹</button><div><span class="page-kicker">${safeText(method?.short)} · визуальный атлас</span><h2 tabindex="-1">${safeText(group.title)}</h2><p>${safeText(group.summary || "Выберите визуальную карточку")}</p></div></div>
     <div class="visual-card-grid">${children.map(child => {
-      const preview = firstPreview(methodKey, child);
+      const preview = child.excerpt ? "" : firstPreview(methodKey, child);
       const nested = getChildren(methodKey, child.id).length > 0;
+      const label = child.chapter ? `§ ${child.chapter} · с. ${child.pages}`
+        : methodKey === "vasin" ? `Раздел ${child.id.slice(6).replace("-", ".")}` : method?.short;
       return `<a class="visual-card${nested ? " visual-card-group" : ""}" href="${getRouteHash(getAtlasItemRoute(methodKey, child.id))}" data-atlas-method="${methodKey}" data-atlas-item="${child.id}">
-        <div class="visual-card-image">${preview ? `<img src="${escapeAttribute(preview)}" alt="" loading="lazy" decoding="async">` : `<span aria-hidden="true">◫</span>`}${nested ? `<b>${countLeafItems(methodKey, child.id)} карточек</b>` : ""}</div>
-        <div><span>${safeText(method?.short)}</span><h3>${safeText(child.title)}</h3><p>${safeText(child.summary || child.description, nested ? "Открыть группу" : "Открыть визуальную карточку")}</p></div>
+        <div class="visual-card-image">${preview ? `<img src="${escapeAttribute(preview)}" alt="" loading="lazy" decoding="async">` : `<span class="book-excerpt">${child.excerpt ? "§ " + safeText(child.chapter) + "<small>Текст</small>" : "◫"}</span>`}${nested ? `<b>${countLeafItems(methodKey, child.id)} карточек</b>` : ""}</div>
+        <div><span>${safeText(label)}</span><h3>${safeText(child.title)}</h3><p>${safeText(child.summary || child.description, nested ? "Открыть группу" : "Открыть визуальную карточку")}</p></div>
       </a>`;
-    }).join("")}</div>`;
+    }).join("")}</div>
+    ${group.id === "vasin-2008" ? renderBookSource(group) : ""}`;
   content.querySelector("#back-button").addEventListener("click", () => {
     const parent = group.parentId && getItem(methodKey, group.parentId);
     goBack(parent ? getAtlasItemRoute(methodKey, parent.id) : { view: "atlas" });
@@ -145,6 +174,7 @@ export function renderAtlasGroup(methodKey, group) {
 }
 
 export function renderDefect(methodKey, item, criteriaData) {
+  const book = methodKey === "vasin";
   const method = METHODS[methodKey];
   const favorite = isFavorite(methodKey, item.id);
   const focusedArticle = { ...item, sections: (item.sections || []).filter(section => !["image", "related", "documents"].includes(section.type)) };
@@ -152,13 +182,16 @@ export function renderDefect(methodKey, item, criteriaData) {
     <article class="defect-view">
       <div class="defect-title-actions"><span>${safeText(item.category || "Визуальная идентификация")}</span><button class="favorite-button ${favorite ? "active" : ""}" id="favorite-button" aria-label="${favorite ? "Удалить из избранного" : "Добавить в избранное"}" aria-pressed="${favorite}">${favorite ? "★" : "☆"}</button></div>
       <p role="status" id="favorite-status" hidden></p>
-      <button type="button" class="criteria-submit" id="jump-to-criteria">Перейти к критериям ↓</button>
+      ${book ? `<div class="book-page">§ ${safeText(item.chapter)} · с. ${safeText(item.pages)}${item.excerpt ? " · В оригинале без фотографии" : ""}</div>` :
+        '<button type="button" class="criteria-submit" id="jump-to-criteria">Перейти к критериям ↓</button>'}
       ${renderMediaGallery(item)}
       <div class="defect-description">${renderStructuredArticle(focusedArticle, { resolveRelated: getItem })}</div>
-      ${renderRelatedCriteria(criteriaData, item, methodKey)}
+      ${renderBookLinks(methodKey, item)}
+      ${book ? renderBookSource(item) : renderRelatedCriteria(criteriaData, item, methodKey)}
     </article>`;
   content.querySelector("#back-button").addEventListener("click", () => goBack(item.parentId && getItem(methodKey, item.parentId) ? getAtlasItemRoute(methodKey, item.parentId) : { view: "atlas" }));
-  content.querySelector("#jump-to-criteria").addEventListener("click", () => {
+  bindAtlasLinks();
+  content.querySelector("#jump-to-criteria")?.addEventListener("click", () => {
     const target = content.querySelector(".related-criteria");
     target.tabIndex = -1;
     target.focus({ preventScroll: true });

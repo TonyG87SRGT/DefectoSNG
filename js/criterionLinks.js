@@ -45,7 +45,7 @@ export function getCriterionSearchTerm(item) {
 
 export function findRelatedCriteria(criteriaData, item, methodKey, limit = 8) {
   if (!criteriaData?.criteria || !item) return [];
-  if (["uzk", "vibration"].includes(methodKey) ||
+  if (["uzk", "vibration", "vasin"].includes(methodKey) ||
       ["vik-fractography", "pvk-atlas-nonrelevant", "pvk-atlas-process", "rk-atlas-artifacts"].includes(item.parentId) ||
       /ложн|нерелевант|фон|загрязнен|ошибк|геометрическ|царапин|шероховат|очистк|пенетрант|проявител/.test(normalizeSearchText(item.title))) return [];
   const identity = item.title || "";

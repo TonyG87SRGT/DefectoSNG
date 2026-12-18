@@ -11,9 +11,9 @@ test("упрощённая навигация содержит только ат
   assert.match(html, /Найти дефект или критерий/);
 });
 
-test("все восемь визуальных коллекций имеют уникальную точку входа", () => {
-  assert.equal(ATLAS_COLLECTIONS.length, 8);
-  assert.equal(new Set(ATLAS_COLLECTIONS.map(item => `${item.method}:${item.rootId}`)).size, 8);
+test("все девять коллекций имеют уникальную точку входа", () => {
+  assert.equal(ATLAS_COLLECTIONS.length, 9);
+  assert.equal(new Set(ATLAS_COLLECTIONS.map(item => `${item.method}:${item.rootId}`)).size, 9);
 });
 
 test("новые и старые ссылки атласа ведут в единый визуальный маршрут", () => {
